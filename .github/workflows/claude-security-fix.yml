@@ -92,7 +92,7 @@ permissions: {}
 
 env:
   # Hash of tools/ at this commit. CI checks it is current (test/tools-hash.sh).
-  KIT_TOOLS_SHA256: 8b1a3e8fb97dbd4c61c942371369d8bd990f2bcee8008b0712f161eb3250f022
+  KIT_TOOLS_SHA256: c72e8b989ea618761b00ee3d4df6f041e8501127852b56f860df3487aa70f332
 
 jobs:
   gate:

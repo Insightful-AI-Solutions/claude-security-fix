@@ -598,11 +598,22 @@ export function credentialProblems(text, label) {
 
 // Claude's text goes into a pull request and comments that the bot posts. It
 // must not close or link issues, mention people, load images or carry HTML.
+// HTML comments are removed until none are left, so a nested one such as
+// "<!<!---->--" cannot rebuild a comment after one pass. The "<" escape that
+// follows stops any HTML in what is left.
+function stripHtmlComments(text) {
+  let previous;
+  do {
+    previous = text;
+    text = text.replace(/<!--[\s\S]*?-->/g, "");
+  } while (text !== previous);
+  return text;
+}
+
 export function neutralise(text) {
-  return String(text)
+  return stripHtmlComments(String(text)
     .replace(/\r/g, "")
-    .replace(/[​-‏‪-‮⁦-⁩]/g, "")
-    .replace(/<!--[\s\S]*?-->/g, "")
+    .replace(/[​-‏‪-‮⁦-⁩]/g, ""))
     .replace(/</g, "&lt;")
     .replace(/!\[([^\]]*)\]\([^)]*\)/g, "[image removed: $1]")
     // Any other image form, such as ![x][ref] with a [ref]: URL line. Without the
